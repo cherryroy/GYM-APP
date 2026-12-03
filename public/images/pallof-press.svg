@@ -1,0 +1,33 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+    <rect fill="#f4f4f4" width="800" height="600"/>
+    <text x="400" y="40" font-family="Arial, sans-serif" font-size="24" fill="#333" text-anchor="middle" font-weight="bold">Pallof Press (Cable)</text>
+    
+    <!-- Cable machine on left side -->
+    <rect x="80" y="150" width="40" height="300" fill="#444" stroke="#222" stroke-width="3"/>
+    <circle cx="100" cy="300" r="30" fill="#666" stroke="#333" stroke-width="3"/>
+    <line x1="130" y1="300" x2="320" y2="300" stroke="#999" stroke-width="4"/>
+    
+    <!-- Handle -->
+    <rect x="310" y="290" width="30" height="20" rx="5" fill="#888"/>
+    
+    <!-- Figure standing sideways to cable -->
+    <circle cx="400" cy="240" r="35" fill="#ffb380"/>
+    <ellipse cx="400" cy="330" rx="50" ry="65" fill="#6c8ebf"/>
+    
+    <!-- Arms holding at chest -->
+    <line x1="380" y1="290" x2="340" y2="300" stroke="#ffb380" stroke-width="16" stroke-linecap="round"/>
+    <line x1="420" y1="290" x2="340" y2="300" stroke="#ffb380" stroke-width="16" stroke-linecap="round"/>
+    
+    <!-- Extended arms showing press out -->
+    <line x1="420" y1="290" x2="520" y2="295" stroke="#ffb380" stroke-width="14" stroke-linecap="round" stroke-dasharray="8,4" opacity="0.6"/>
+    <line x1="380" y1="290" x2="520" y2="285" stroke="#ffb380" stroke-width="14" stroke-linecap="round" stroke-dasharray="8,4" opacity="0.6"/>
+    
+    <!-- Legs -->
+    <line x1="385" y1="390" x2="380" y2="480" stroke="#444" stroke-width="20" stroke-linecap="round"/>
+    <line x1="415" y1="390" x2="420" y2="480" stroke="#444" stroke-width="20" stroke-linecap="round"/>
+    
+    <!-- Arrow showing press out -->
+    <path d="M 450 290 L 500 290 L 490 280 M 500 290 L 490 300" stroke="#ff6b6b" stroke-width="3" fill="none"/>
+    
+    <text x="400" y="540" font-family="Arial" font-size="16" fill="#666" text-anchor="middle">Press straight out, resist rotation</text>
+  </svg>

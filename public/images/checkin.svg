@@ -1,0 +1,33 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+    <rect fill="#f4f4f4" width="800" height="600"/>
+    <text x="400" y="60" font-family="Arial, sans-serif" font-size="28" fill="#333" text-anchor="middle" font-weight="bold">Weekly Check-In</text>
+    
+    <!-- Phone/device -->
+    <rect x="275" y="150" width="250" height="350" rx="25" fill="#333" stroke="#222" stroke-width="4"/>
+    <rect x="290" y="180" width="220" height="290" fill="#fff"/>
+    
+    <!-- App interface -->
+    <text x="400" y="220" font-family="Arial" font-size="20" fill="#333" text-anchor="middle" font-weight="bold">EOS Gym Tracker</text>
+    
+    <!-- Progress chart -->
+    <line x1="310" y1="400" x2="490" y2="400" stroke="#ddd" stroke-width="2"/>
+    <polyline points="310,390 350,370 390,360 430,350 470,330" stroke="#4caf50" stroke-width="4" fill="none"/>
+    <circle cx="310" cy="390" r="5" fill="#4caf50"/>
+    <circle cx="350" cy="370" r="5" fill="#4caf50"/>
+    <circle cx="390" cy="360" r="5" fill="#4caf50"/>
+    <circle cx="430" cy="350" r="5" fill="#4caf50"/>
+    <circle cx="470" cy="330" r="5" fill="#4caf50"/>
+    
+    <!-- Stats -->
+    <text x="320" y="270" font-family="Arial" font-size="16" fill="#666" text-anchor="start">Weight:</text>
+    <text x="470" y="270" font-family="Arial" font-size="18" fill="#333" text-anchor="end" font-weight="bold">-5 lbs</text>
+    
+    <text x="320" y="300" font-family="Arial" font-size="16" fill="#666" text-anchor="start">Workouts:</text>
+    <text x="470" y="300" font-family="Arial" font-size="18" fill="#333" text-anchor="end" font-weight="bold">4/5</text>
+    
+    <!-- Checkmark -->
+    <circle cx="400" cy="430" r="25" fill="#4caf50"/>
+    <path d="M 390 430 L 397 437 L 410 420" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <text x="400" y="540" font-family="Arial" font-size="18" fill="#666" text-anchor="middle">Track weight, measurements, progress</text>
+  </svg>

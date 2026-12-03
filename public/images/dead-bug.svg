@@ -1,0 +1,31 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+    <rect fill="#f4f4f4" width="800" height="600"/>
+    <text x="400" y="40" font-family="Arial, sans-serif" font-size="24" fill="#333" text-anchor="middle" font-weight="bold">Dead Bug</text>
+    
+    <!-- Floor line -->
+    <line x1="100" y1="400" x2="700" y2="400" stroke="#ccc" stroke-width="3"/>
+    
+    <!-- Figure lying on back -->
+    <circle cx="400" cy="300" r="35" fill="#ffb380"/>
+    <ellipse cx="400" cy="360" rx="50" ry="40" fill="#6c8ebf"/>
+    
+    <!-- Left arm extended up -->
+    <line x1="370" y1="335" x2="320" y2="250" stroke="#ffb380" stroke-width="18" stroke-linecap="round"/>
+    
+    <!-- Right arm by side (on floor) -->
+    <line x1="430" y1="345" x2="480" y2="385" stroke="#ffb380" stroke-width="18" stroke-linecap="round"/>
+    
+    <!-- Right leg bent up (knee at 90 degrees) -->
+    <line x1="420" y1="390" x2="420" y2="320" stroke="#444" stroke-width="20" stroke-linecap="round"/>
+    <line x1="420" y1="320" x2="460" y2="320" stroke="#444" stroke-width="20" stroke-linecap="round"/>
+    
+    <!-- Left leg extended (hovering) -->
+    <line x1="380" y1="390" x2="300" y2="380" stroke="#444" stroke-width="20" stroke-linecap="round"/>
+    
+    <!-- Dotted lines showing alternating movement -->
+    <line x1="430" y1="335" x2="480" y2="250" stroke="#ffb380" stroke-width="16" stroke-linecap="round" stroke-dasharray="8,4" opacity="0.4"/>
+    <line x1="420" y1="390" x2="500" y2="380" stroke="#444" stroke-width="18" stroke-linecap="round" stroke-dasharray="8,4" opacity="0.4"/>
+    
+    <text x="400" y="480" font-family="Arial" font-size="16" fill="#666" text-anchor="middle">Opposite arm and leg extend, alternate sides</text>
+    <text x="400" y="510" font-family="Arial" font-size="14" fill="#999" text-anchor="middle">Keep lower back flat on floor</text>
+  </svg>

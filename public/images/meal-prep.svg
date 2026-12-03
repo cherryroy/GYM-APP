@@ -1,0 +1,35 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+    <rect fill="#f4f4f4" width="800" height="600"/>
+    <text x="400" y="60" font-family="Arial, sans-serif" font-size="28" fill="#333" text-anchor="middle" font-weight="bold">Meal Prep</text>
+    
+    <!-- Meal prep containers -->
+    <rect x="150" y="200" width="150" height="100" rx="10" fill="#fff" stroke="#444" stroke-width="3"/>
+    <rect x="325" y="200" width="150" height="100" rx="10" fill="#fff" stroke="#444" stroke-width="3"/>
+    <rect x="500" y="200" width="150" height="100" rx="10" fill="#fff" stroke="#444" stroke-width="3"/>
+    
+    <!-- Food items in containers -->
+    <circle cx="200" cy="240" r="20" fill="#8bc34a"/>
+    <circle cx="225" cy="250" r="15" fill="#8bc34a"/>
+    <circle cx="250" cy="240" r="18" fill="#8bc34a"/>
+    <ellipse cx="200" cy="265" rx="30" ry="15" fill="#ff9800"/>
+    
+    <rect x="340" y="225" width="50" height="30" fill="#795548"/>
+    <circle cx="420" cy="240" r="15" fill="#4caf50"/>
+    <circle cx="445" cy="245" r="12" fill="#4caf50"/>
+    <ellipse cx="390" cy="265" rx="35" ry="12" fill="#ffc107"/>
+    
+    <rect x="515" y="230" width="45" height="25" fill="#e91e63"/>
+    <circle cx="590" cy="235" r="18" fill="#cddc39"/>
+    <circle cx="565" cy="250" r="14" fill="#cddc39"/>
+    <ellipse cx="560" cy="270" rx="30" ry="10" fill="#ff5722"/>
+    
+    <!-- Utensils icon -->
+    <line x1="380" y1="380" x2="380" y2="480" stroke="#666" stroke-width="8" stroke-linecap="round"/>
+    <line x1="370" y1="390" x2="370" y2="420" stroke="#666" stroke-width="4"/>
+    <line x1="390" y1="390" x2="390" y2="420" stroke="#666" stroke-width="4"/>
+    
+    <line x1="420" y1="380" x2="420" y2="480" stroke="#666" stroke-width="6" stroke-linecap="round"/>
+    <path d="M 410 390 Q 410 410 420 420 Q 430 410 430 390" stroke="#666" stroke-width="4" fill="none"/>
+    
+    <text x="400" y="540" font-family="Arial" font-size="18" fill="#666" text-anchor="middle">Prepare healthy meals for the week</text>
+  </svg>
