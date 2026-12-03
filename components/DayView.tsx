@@ -185,7 +185,7 @@ export function DayView({ workoutPlan }: DayViewProps) {
               {/* Exercise Image */}
               <div className="relative w-full h-48 bg-gray-700">
                 <Image
-                  src={exercise.photoUrl}
+                  src={exercise.photoUrl?.startsWith('/') ? `${process.env.NEXT_PUBLIC_BASE_PATH || ''}${exercise.photoUrl}` : exercise.photoUrl}
                   alt={exercise.name}
                   fill
                   className="object-cover"

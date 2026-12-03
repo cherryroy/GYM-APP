@@ -2,20 +2,21 @@
   "name": "EOS Gym Tracker",
   "short_name": "Gym Tracker",
   "description": "Personal gym and weight-loss tracker for Charan at EOS Fitness",
-  "start_url": "/",
+  "start_url": "/GYM-APP/",
+  "scope": "/GYM-APP/",
   "display": "standalone",
   "background_color": "#111827",
   "theme_color": "#1f2937",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/GYM-APP/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/GYM-APP/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
