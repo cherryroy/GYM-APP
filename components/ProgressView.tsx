@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { WorkoutPlan, WeighIn, WorkoutHistory } from '@/lib/types';
 import { getWeighIns, saveWeighIn, getWorkoutHistory } from '@/lib/db';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Plus, TrendingDown, Calendar } from 'lucide-react';
+import { TrendingDown, Calendar } from 'lucide-react';
 
 interface ProgressViewProps {
   workoutPlan: WorkoutPlan;
@@ -13,9 +13,16 @@ interface ProgressViewProps {
 export function ProgressView({ workoutPlan }: ProgressViewProps) {
   const [weighIns, setWeighIns] = useState<WeighIn[]>([]);
   const [history, setHistory] = useState<WorkoutHistory[]>([]);
-  const [showAddWeighIn, setShowAddWeighIn] = useState(false);
   const [newWeight, setNewWeight] = useState('');
   const [newWaist, setNewWaist] = useState('');
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const loadedToday = useRef(false);
+
+  function localToday() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
 
   useEffect(() => {
     loadData();
@@ -26,24 +33,43 @@ export function ProgressView({ workoutPlan }: ProgressViewProps) {
     const historyData = await getWorkoutHistory();
     setWeighIns(weighInsData);
     setHistory(historyData);
+    if (!loadedToday.current) {
+      const todays = weighInsData.filter(w => w.date === localToday());
+      const t = todays[todays.length - 1];
+      if (t) {
+        setNewWeight(t.weight ? String(t.weight) : '');
+        setNewWaist(t.waist !== undefined ? String(t.waist) : '');
+      }
+      loadedToday.current = true;
+    }
   }
 
-  async function handleAddWeighIn() {
-    if (!newWeight) return;
-
-    const weighIn: WeighIn = {
-      id: `weighin-${Date.now()}`,
-      date: new Date().toISOString().split('T')[0],
-      weight: parseFloat(newWeight),
-      waist: newWaist ? parseFloat(newWaist) : undefined,
-    };
-
-    await saveWeighIn(weighIn);
-    setWeighIns([...weighIns, weighIn]);
-    setNewWeight('');
-    setNewWaist('');
-    setShowAddWeighIn(false);
+  // Auto-save today's weigh-in as the user types (debounced). One entry per day.
+  function scheduleSave(weightStr: string, waistStr: string) {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    const weight = parseFloat(weightStr);
+    if (!weightStr || isNaN(weight) || weight <= 0) {
+      setSaveStatus('idle');
+      return;
+    }
+    setSaveStatus('saving');
+    saveTimer.current = setTimeout(async () => {
+      const today = localToday();
+      const waist = parseFloat(waistStr);
+      const existing = weighIns.filter(w => w.date === today);
+      const weighIn: WeighIn = {
+        id: existing.length ? existing[existing.length - 1].id : `weighin-${today}`,
+        date: today,
+        weight,
+        waist: waistStr && !isNaN(waist) ? waist : undefined,
+      };
+      await saveWeighIn(weighIn);
+      setWeighIns(prev => [...prev.filter(w => w.id !== weighIn.id), weighIn]);
+      setSaveStatus('saved');
+    }, 600);
   }
+
+  useEffect(() => () => { if (saveTimer.current) clearTimeout(saveTimer.current); }, []);
 
   const latestWeight = weighIns.length > 0 ? weighIns[weighIns.length - 1].weight : workoutPlan.settings.startingWeight;
   const startingWeight = workoutPlan.settings.startingWeight;
@@ -105,63 +131,45 @@ export function ProgressView({ workoutPlan }: ProgressViewProps) {
         </div>
       </div>
 
-      {/* Add Weigh-In Button */}
-      <button
-        onClick={() => setShowAddWeighIn(!showAddWeighIn)}
-        className="w-full mb-6 bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg flex items-center justify-center gap-2"
-      >
-        <Plus className="w-5 h-5" />
-        <span>Add Weigh-In</span>
-      </button>
-
-      {/* Add Weigh-In Form */}
-      {showAddWeighIn && (
-        <div className="bg-gray-800 rounded-lg p-4 mb-6">
-          <h3 className="font-bold mb-4">New Weigh-In</h3>
-          <div className="space-y-3">
-            <div>
-              <label className="block text-sm text-gray-400 mb-1">
-                Weight ({workoutPlan.settings.weightUnit})
-              </label>
-              <input
-                type="number"
-                step="0.1"
-                value={newWeight}
-                onChange={e => setNewWeight(e.target.value)}
-                className="w-full px-4 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white"
-                placeholder="Enter weight"
-              />
-            </div>
-            <div>
-              <label className="block text-sm text-gray-400 mb-1">
-                Waist ({workoutPlan.settings.measurementUnit}) - Optional
-              </label>
-              <input
-                type="number"
-                step="0.1"
-                value={newWaist}
-                onChange={e => setNewWaist(e.target.value)}
-                className="w-full px-4 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white"
-                placeholder="Enter waist measurement"
-              />
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={handleAddWeighIn}
-                className="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg"
-              >
-                Save
-              </button>
-              <button
-                onClick={() => setShowAddWeighIn(false)}
-                className="flex-1 bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg"
-              >
-                Cancel
-              </button>
-            </div>
+      {/* Today's Weigh-In (auto-saves) */}
+      <div className="bg-gray-800 rounded-lg p-4 mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-bold">Today&apos;s Weigh-In</h3>
+          <span className="text-sm text-gray-400">
+            {saveStatus === 'saving' ? 'Saving…' : saveStatus === 'saved' ? 'Saved ✓' : 'Saves automatically'}
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">
+              Weight ({workoutPlan.settings.weightUnit})
+            </label>
+            <input
+              type="number"
+              inputMode="decimal"
+              step="0.1"
+              value={newWeight}
+              onChange={e => { setNewWeight(e.target.value); scheduleSave(e.target.value, newWaist); }}
+              className="w-full px-4 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white"
+              placeholder="Weight"
+            />
+          </div>
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">
+              Waist ({workoutPlan.settings.measurementUnit})
+            </label>
+            <input
+              type="number"
+              inputMode="decimal"
+              step="0.1"
+              value={newWaist}
+              onChange={e => { setNewWaist(e.target.value); scheduleSave(newWeight, e.target.value); }}
+              className="w-full px-4 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white"
+              placeholder="Optional"
+            />
           </div>
         </div>
-      )}
+      </div>
 
       {/* Weight Chart */}
       {weightChartData.length > 0 && (
