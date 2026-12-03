@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { WorkoutPlan, WeighIn, WorkoutHistory } from '@/lib/types';
 import { getWeighIns, saveWeighIn, getWorkoutHistory } from '@/lib/db';
+import { localDateStr, parseLocalDate } from '@/lib/date';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { TrendingDown, Calendar } from 'lucide-react';
 
@@ -19,10 +20,7 @@ export function ProgressView({ workoutPlan }: ProgressViewProps) {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadedToday = useRef(false);
 
-  function localToday() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
+  const localToday = () => localDateStr();
 
   useEffect(() => {
     loadData();
@@ -77,22 +75,22 @@ export function ProgressView({ workoutPlan }: ProgressViewProps) {
   const weightLost = startingWeight && latestWeight ? startingWeight - latestWeight : 0;
 
   const weightChartData = weighIns
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .sort((a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime())
     .map(w => ({
-      date: new Date(w.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      date: parseLocalDate(w.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
       weight: w.weight,
     }));
 
   const waistChartData = weighIns
     .filter(w => w.waist !== undefined)
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .sort((a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime())
     .map(w => ({
-      date: new Date(w.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      date: parseLocalDate(w.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
       waist: w.waist,
     }));
 
   const weeklyWorkouts = history.reduce((acc, h) => {
-    const week = getWeekNumber(new Date(h.date));
+    const week = getWeekNumber(parseLocalDate(h.date));
     if (!acc[week]) acc[week] = 0;
     if (h.completed) acc[week]++;
     return acc;
@@ -219,14 +217,14 @@ export function ProgressView({ workoutPlan }: ProgressViewProps) {
         </div>
         <div className="space-y-2">
           {history
-            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+            .sort((a, b) => parseLocalDate(b.date).getTime() - parseLocalDate(a.date).getTime())
             .slice(0, 10)
             .map(h => (
               <div key={h.id} className="flex items-center justify-between p-3 bg-gray-900 rounded-lg">
                 <div>
                   <div className="font-medium">{h.day}</div>
                   <div className="text-sm text-gray-400">
-                    {new Date(h.date).toLocaleDateString('en-US', {
+                    {parseLocalDate(h.date).toLocaleDateString('en-US', {
                       weekday: 'short',
                       month: 'short',
                       day: 'numeric',

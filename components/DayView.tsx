@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { WorkoutPlan, WorkoutHistory, Exercise } from '@/lib/types';
-import { getWorkoutHistoryByDate, saveWorkoutHistory } from '@/lib/db';
+import { getWorkoutHistoryByDate, getWorkoutHistory, saveWorkoutHistory } from '@/lib/db';
+import { localDateStr } from '@/lib/date';
 import { CheckCircle, Circle, Clock } from 'lucide-react';
 import { RestTimer } from './RestTimer';
 
@@ -15,11 +16,11 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 
 export function DayView({ workoutPlan }: DayViewProps) {
   const [selectedDate, setSelectedDate] = useState(() => {
-    const today = new Date();
-    return today.toISOString().split('T')[0];
+    return localDateStr();
   });
   const [selectedDay, setSelectedDay] = useState(() => DAYS[new Date().getDay()]);
   const [todayHistory, setTodayHistory] = useState<WorkoutHistory | null>(null);
+  const [pastHistory, setPastHistory] = useState<WorkoutHistory[]>([]);
   const [showTimer, setShowTimer] = useState(false);
 
   useEffect(() => {
@@ -29,6 +30,20 @@ export function DayView({ workoutPlan }: DayViewProps) {
   async function loadHistory() {
     const history = await getWorkoutHistoryByDate(selectedDate);
     setTodayHistory(history);
+    const all = await getWorkoutHistory();
+    setPastHistory(all.filter(h => h.date < selectedDate).sort((a, b) => (a.date < b.date ? 1 : -1)));
+  }
+
+  // Latest weights logged for this exercise before the selected date (matched by id, then name).
+  function lastWeightsFor(ex: Exercise): (number | undefined)[] | null {
+    for (const h of pastHistory) {
+      const prev = h.exercises.find(e => e.id === ex.id) ||
+        h.exercises.find(e => e.name.trim().toLowerCase() === ex.name.trim().toLowerCase());
+      if (!prev) continue;
+      const weights = prev.sets.map(s => s.actualWeight ?? s.targetWeight);
+      if (weights.some(w => w !== undefined && !isNaN(w as number))) return weights;
+    }
+    return null;
   }
 
   const dayPlan = workoutPlan.days.find(d => d.day === selectedDay);
@@ -37,7 +52,18 @@ export function DayView({ workoutPlan }: DayViewProps) {
     return <div className="p-4">No plan for this day</div>;
   }
 
-  const exercises = todayHistory?.exercises || dayPlan.exercises.map(ex => ({ ...ex }));
+  const exercises = todayHistory?.exercises || dayPlan.exercises.map(ex => {
+    const last = lastWeightsFor(ex);
+    if (!last) return { ...ex, sets: ex.sets.map(st => ({ ...st })) };
+    const lastKnown = [...last].reverse().find(w => w !== undefined && !isNaN(w as number));
+    return {
+      ...ex,
+      sets: ex.sets.map((st, i) => {
+        const w = last[i] ?? lastKnown;
+        return w !== undefined && st.targetWeight !== undefined ? { ...st, targetWeight: w, actualWeight: undefined } : { ...st };
+      }),
+    };
+  });
 
   async function toggleExerciseComplete(exerciseId: string) {
     const updatedExercises = exercises.map(ex => {

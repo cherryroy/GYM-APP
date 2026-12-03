@@ -21,7 +21,7 @@ export function SettingsView({ workoutPlan, onUpdate }: SettingsViewProps) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `gym-tracker-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.download = `gym-tracker-backup-${new Date().toLocaleDateString('en-CA')}.json`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (error) {
