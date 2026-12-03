@@ -34,6 +34,16 @@ export function DayView({ workoutPlan }: DayViewProps) {
     setPastHistory(all.filter(h => h.date < selectedDate).sort((a, b) => (a.date < b.date ? 1 : -1)));
   }
 
+  // Loaded lifts get a weight box even if the plan never gave them a starting weight.
+  const WEIGHTED = /pushdown|curl|calf|squat|hip thrust|step-up|lunge|pallof|press|row|pulldown|pull-up|raise|deadlift|extension|pec deck|face pull|fly/i;
+  const NOT_WEIGHTED = /treadmill|warm-up|cardio|walk|bike|elliptical|stretch|mobility|plank|bird dog|dead bug|crunch/i;
+  function isWeighted(ex: Exercise, st: { targetWeight?: number }) {
+    return st.targetWeight !== undefined || (WEIGHTED.test(ex.name) && !NOT_WEIGHTED.test(ex.name));
+  }
+  function isTimed(reps: string) {
+    return /min|hr|\d\s*s\b|s\/side/i.test(reps || '');
+  }
+
   // Latest weights logged for this exercise before the selected date (matched by id, then name).
   function lastWeightsFor(ex: Exercise): (number | undefined)[] | null {
     for (const h of pastHistory) {
@@ -60,7 +70,7 @@ export function DayView({ workoutPlan }: DayViewProps) {
       ...ex,
       sets: ex.sets.map((st, i) => {
         const w = last[i] ?? lastKnown;
-        return w !== undefined && st.targetWeight !== undefined ? { ...st, targetWeight: w, actualWeight: undefined } : { ...st };
+        return w !== undefined && isWeighted(ex, st) ? { ...st, targetWeight: w, actualWeight: undefined } : { ...st };
       }),
     };
   });
@@ -115,12 +125,20 @@ export function DayView({ workoutPlan }: DayViewProps) {
   }
 
   async function updateWeight(exerciseId: string, setIndex: number, weight: number) {
+    return updateSet(exerciseId, setIndex, { actualWeight: isNaN(weight) ? undefined : weight });
+  }
+
+  async function updateReps(exerciseId: string, setIndex: number, reps: number) {
+    return updateSet(exerciseId, setIndex, { actualReps: isNaN(reps) ? undefined : reps });
+  }
+
+  async function updateSet(exerciseId: string, setIndex: number, patch: Partial<Exercise['sets'][number]>) {
     const updatedExercises = exercises.map(ex => {
       if (ex.id === exerciseId) {
         return {
           ...ex,
           sets: ex.sets.map((s, idx) =>
-            idx === setIndex ? { ...s, actualWeight: weight } : s
+            idx === setIndex ? { ...s, ...patch } : s
           ),
         };
       }
@@ -263,11 +281,29 @@ export function DayView({ workoutPlan }: DayViewProps) {
                       </button>
                       <span className="text-sm font-medium w-16">Set {setIdx + 1}</span>
                       <span className="text-sm text-gray-400 flex-1">{set.targetReps}</span>
-                      {set.targetWeight !== undefined && (
+                      {!isTimed(set.targetReps) && (
                         <div className="flex items-center gap-1">
                           <input
                             type="number"
-                            value={set.actualWeight ?? set.targetWeight}
+                            inputMode="numeric"
+                            aria-label="reps"
+                            value={set.actualReps ?? ''}
+                            placeholder={String(parseInt(set.targetReps) || '')}
+                            onChange={e => updateReps(exercise.id, setIdx, parseInt(e.target.value))}
+                            className="w-14 px-2 py-1 bg-gray-800 border border-gray-700 rounded text-white text-sm"
+                            step="1"
+                          />
+                          <span className="text-sm text-gray-400">reps</span>
+                        </div>
+                      )}
+                      {isWeighted(exercise, set) && (
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            aria-label="weight"
+                            value={set.actualWeight ?? set.targetWeight ?? ''}
+                            placeholder="0"
                             onChange={e => updateWeight(exercise.id, setIdx, parseFloat(e.target.value))}
                             className="w-20 px-2 py-1 bg-gray-800 border border-gray-700 rounded text-white text-sm"
                             step="0.5"
